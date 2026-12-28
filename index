@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1226">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:,">
+  <title>EducaFono — Recursos de pedagogia e fonoaudiologia</title>
+  <meta name="description" content="Crie cartões de vocabulário, jogo da memória, bingo, pareamento e sequências para crianças de 2 a 7 anos.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0b1226;
+      --navy2: #111a36;
+      --card: #16204a;
+      --card2: #1c2857;
+      --line: #2a3770;
+      --coral: #ff6b7a;
+      --coral-d: #e04a5c;
+      --teal: #2ec4b6;
+      --teal-d: #1da294;
+      --amber: #ffb340;
+      --amber-d: #e8940f;
+      --violet: #8b7cf6;
+      --ink: #f4f6ff;
+      --muted: #aab6e8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(700px 420px at 85% -80px, rgba(255,107,122,.20), transparent 60%),
+        radial-gradient(760px 460px at -10% 240px, rgba(46,196,182,.16), transparent 60%),
+        radial-gradient(600px 500px at 110% 70%, rgba(255,179,64,.12), transparent 60%),
+        var(--navy);
+      color: var(--ink);
+      font-family: "Nunito", system-ui, -apple-system, sans-serif;
+      padding-top: var(--safe-top);
+      overscroll-behavior-y: contain;
+    }
+    h1, h2, h3 { font-family: "Baloo 2", "Nunito", sans-serif; }
+    button { font-family: inherit; cursor: pointer; border: none; color: inherit; background: none; touch-action: manipulation; }
+    .wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px clamp(14px, 3vw, 28px) calc(44px + var(--safe-bottom));
+    }
+    .hidden { display: none !important; }
+    .logo { font-size: clamp(42px, 8vw, 68px); font-weight: 800; line-height: 1; margin: 10px 0 4px; letter-spacing: .5px; }
+    .logo .fono { color: var(--coral); }
+    .tagline { color: var(--muted); font-weight: 700; margin: 0 0 6px; font-size: clamp(15px, 2vw, 18px); }
+    .wave { display: block; margin: 8px 0 18px; }
+    .hero-q { font-size: clamp(24px, 4.2vw, 36px); font-weight: 800; margin: 0 0 6px; line-height: 1.15; }
+    .hero-q .hl { color: var(--coral); }
+    .hero-sub { color: var(--muted); font-weight: 600; margin: 0 0 20px; font-size: clamp(15px, 2vw, 17px); line-height: 1.45; max-width: 72ch; }
+    .panel {
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      border: 1.5px solid var(--line);
+      border-radius: 28px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .panel h2 { margin: 0 0 6px; font-size: clamp(24px, 3.2vw, 30px); }
+    .panel .lede { color: var(--muted); font-weight: 600; line-height: 1.5; margin: 0 0 16px; }
+    .summary { background: rgba(11,18,38,.55); border: 1.5px dashed var(--line); border-radius: 16px; padding: 12px 14px; font-weight: 800; line-height: 1.45; margin-bottom: 18px; }
+    .summary b { color: var(--amber); }
+    .steps { display: flex; gap: 8px; margin: 0 0 6px; flex-wrap: wrap; }
+    .step-dot { flex: 1 1 110px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px; border-radius: 14px; font-weight: 800; font-size: 13px; color: var(--muted); min-height: 54px; }
+    .step-dot .n { width: 30px; height: 30px; border-radius: 50%; background: var(--navy2); border: 2px solid var(--line); display: grid; place-items: center; font-size: 15px; }
+    .step-dot.on { color: var(--ink); }
+    .step-dot.on .n { background: var(--coral); border-color: var(--coral); color: #fff; }
+    .step-dot.done .n { background: var(--teal); border-color: var(--teal); color: #06231f; }
+    .step-title { font-size: clamp(19px, 2.5vw, 23px); font-weight: 800; margin: 14px 0 12px; }
+    .opts { display: grid; gap: 10px; grid-template-columns: 1fr; }
+    .opts.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opts.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 760px) { .opts.cols2, .opts.cols3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 460px) { .opts.cols2, .opts.cols3 { grid-template-columns: 1fr; } }
+    .opt { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--navy2); border: 2px solid var(--line); border-radius: 18px; padding: 14px; min-height: 66px; transition: border-color .15s, background .15s, transform .1s; }
+    .opt:hover { border-color: #495ca8; }
+    .opt:active { transform: scale(.98); }
+    .opt .em { font-size: 32px; line-height: 1; flex: none; }
+    .opt .tx b { display: block; font-size: 16.5px; line-height: 1.2; }
+    .opt .tx span { color: var(--muted); font-weight: 600; font-size: 13.5px; line-height: 1.3; display: block; margin-top: 2px; }
+    .opt.sel { border-color: var(--amber); background: rgba(255,179,64,.13); box-shadow: 0 0 0 1px var(--amber) inset; }
+    .opt.sel .tx b { color: var(--amber); }
+    .wizard-nav, .action-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 16px; border-radius: 999px; padding: 14px 22px; min-height: 54px; transition: transform .1s; text-decoration: none; }
+    .btn:active { transform: scale(.97); }
+    .btn-teal { background: linear-gradient(180deg, #3fd8c8, var(--teal-d)); color: #04231e; box-shadow: 0 6px 0 #14655c; }
+    .btn-amber { background: linear-gradient(180deg, #ffc35e, var(--amber-d)); color: #3a2400; box-shadow: 0 6px 0 #9c6208; }
+    .btn-coral { background: linear-gradient(180deg, #ff8593, var(--coral-d)); color: #fff; box-shadow: 0 6px 0 #9c2b3a; }
+    .btn-ghost { background: var(--navy2); border: 2px solid var(--line); color: var(--ink); }
+    .btn[disabled] { opacity: .45; pointer-events: none; }
+    .btn-next { flex: 1 1 200px; }
+    .action-bar .btn { flex: 1 1 160px; }
+    .dice { flex: none; width: 58px; border-radius: 999px; background: var(--navy2); border: 2px solid var(--line); font-size: 26px; display: grid; place-items: center; min-height: 54px; }
+    .section-title { font-size: clamp(20px, 2.8vw, 24px); font-weight: 800; margin: 30px 0 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 12px 18px; font-weight: 800; font-size: 15px; min-height: 50px; }
+    .saved-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .saved { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+    .saved .em { font-size: 32px; flex: none; }
+    .saved .tx { flex: 1; min-width: 0; }
+    .saved .tx b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .saved .tx span { color: var(--muted); font-weight: 700; font-size: 13px; }
+    .saved .open { background: var(--teal); color: #04231e; font-weight: 900; border-radius: 999px; padding: 10px 18px; min-height: 44px; }
+    .saved .del { width: 44px; height: 44px; border-radius: 50%; background: var(--navy2); border: 1.5px solid var(--line); font-size: 17px; flex: none; }
+    .empty { color: var(--muted); font-weight: 700; background: rgba(22,32,74,.5); border: 1.5px dashed var(--line); border-radius: 18px; padding: 18px; line-height: 1.5; }
+    .foot { margin-top: 38px; color: var(--muted); font-weight: 600; font-size: 14px; line-height: 1.6; text-align: center; }
+    .play-head { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+    .back { width: 50px; height: 50px; flex: none; border-radius: 50%; background: var(--card); border: 2px solid var(--line); font-size: 22px; display: grid; place-items: center; }
+    .play-title { flex: 1; min-width: 0; }
+    .play-title h2 { margin: 0; font-size: clamp(20px, 3vw, 26px); line-height: 1.15; }
+    .play-title p { margin: 2px 0 0; color: var(--muted); font-weight: 700; font-size: 13.5px; }
+    .play-tools { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 4px; }
+    .play-tools .btn { flex: 1 1 180px; }
+    .status-line { text-align: center; font-weight: 900; font-size: 17px; margin: 12px 0 8px; min-height: 26px; }
+    .status-line .star { color: var(--amber); }
+    .big-card { background: linear-gradient(180deg, #fff, #eef2ff); color: #16204a; border-radius: 32px; padding: clamp(24px, 5vw, 44px) 20px; text-align: center; box-shadow: 0 20px 44px rgba(0,0,0,.4); position: relative; overflow: hidden; }
+    .big-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 14px; background: repeating-linear-gradient(90deg, var(--coral) 0 44px, var(--amber) 44px 88px, var(--teal) 88px 132px, var(--violet) 132px 176px); }
+    .big-visual { font-size: clamp(96px, 20vw, 170px); line-height: 1.15; margin-top: 10px; }
+    .big-word { font-family: "Baloo 2", sans-serif; font-size: clamp(36px, 7vw, 62px); font-weight: 800; letter-spacing: 2px; line-height: 1.1; }
+    .big-syl { font-family: "Baloo 2", sans-serif; font-size: clamp(24px, 4.5vw, 38px); font-weight: 700; color: var(--coral-d); letter-spacing: 3px; margin-top: 4px; }
+    .big-prompt { color: #4a5896; font-weight: 800; font-size: clamp(15px, 2vw, 18px); margin-top: 14px; line-height: 1.45; }
+    .dots-row { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; max-width: 320px; margin: 12px auto 0; }
+    .dots-row i { width: 20px; height: 20px; border-radius: 50%; background: var(--amber); border: 2.5px solid var(--amber-d); display: block; }
+    .blob { width: clamp(120px, 24vw, 180px); height: clamp(120px, 24vw, 180px); margin: 14px auto 6px; border-radius: 46% 54% 58% 42%/52% 44% 56% 48%; border: 5px solid rgba(22,32,74,.16); }
+    .letter-badge { display: inline-grid; place-items: center; width: 74px; height: 74px; border-radius: 22px; background: var(--coral); color: #fff; font-family: "Baloo 2", sans-serif; font-size: 46px; font-weight: 800; vertical-align: middle; margin-left: 10px; box-shadow: 0 6px 0 var(--coral-d); }
+    .card-nav { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+    .card-nav .arrow { width: 60px; height: 60px; flex: none; border-radius: 50%; background: var(--card); border: 2px solid var(--line); font-size: 26px; display: grid; place-items: center; }
+    .speak-btns { display: flex; gap: 10px; flex: 1; flex-wrap: wrap; }
+    .speak-btns .btn { flex: 1 1 140px; }
+    .counter { text-align: center; color: var(--muted); font-weight: 900; margin-top: 12px; }
+    .thumb-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+    .thumb { width: 52px; height: 52px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-size: 28px; display: grid; place-items: center; }
+    .thumb.on { border-color: var(--amber); background: rgba(255,179,64,.16); }
+    .mem-grid { display: grid; gap: 10px; }
+    .mem-card { aspect-ratio: 3/3.6; perspective: 600px; padding: 0; }
+    .mem-inner { display: block; position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+    .mem-card.flip .mem-inner { transform: rotateY(180deg); }
+    .mem-face { position: absolute; inset: 0; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 6px; }
+    .mem-back { background: repeating-linear-gradient(45deg, #24306b 0 14px, #1c2857 14px 28px); border: 2.5px solid var(--line); font-size: 38px; }
+    .mem-front { background: #fff; color: #16204a; transform: rotateY(180deg); border: 2.5px solid #dbe2ff; }
+    .mem-front .em { font-size: clamp(32px, 6vw, 58px); line-height: 1.1; }
+    .mem-front .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: clamp(12px, 1.8vw, 17px); text-align: center; line-height: 1.15; }
+    .mem-card.matched .mem-front { border-color: var(--teal); background: #dcfaf4; }
+    .mini-blob { width: 52px; height: 52px; border-radius: 46% 54% 58% 42%/52% 44% 56% 48%; border: 3px solid rgba(22,32,74,.15); }
+    .mini-big { font-family: "Baloo 2", sans-serif; font-size: 52px; font-weight: 800; line-height: 1.05; color: #16204a; }
+    .bingo-top { display: flex; gap: 12px; align-items: stretch; margin-bottom: 14px; }
+    .draw-box { flex: 1; background: linear-gradient(180deg, #fff, #eef2ff); color: #16204a; border-radius: 24px; padding: 14px; text-align: center; min-height: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .draw-box .em { font-size: 56px; line-height: 1.1; }
+    .draw-box .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 26px; letter-spacing: 1px; }
+    .draw-box .hint { color: #4a5896; font-weight: 800; }
+    .draw-btn { flex: none; width: 132px; border-radius: 24px; font-size: 18px; }
+    .bingo-grid { display: grid; gap: 10px; }
+    .bingo-cell { aspect-ratio: 1; background: #fff; color: #16204a; border-radius: 20px; border: 3px solid #dbe2ff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; position: relative; }
+    .bingo-cell .em { font-size: clamp(32px, 6vw, 56px); line-height: 1.1; }
+    .bingo-cell .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: clamp(11px, 1.8vw, 16px); text-align: center; line-height: 1.1; }
+    .bingo-cell.drawn { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber) inset; }
+    .bingo-cell.marked { background: #dcfaf4; border-color: var(--teal); }
+    .bingo-cell.marked::after { content: "✓"; position: absolute; top: 4px; right: 10px; font-size: 24px; font-weight: 900; color: var(--teal-d); }
+    .drawn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; align-items: center; }
+    .drawn-row .lbl { font-weight: 900; color: var(--muted); font-size: 14px; }
+    .drawn-chip { background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px; }
+    .match-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .match-col { display: grid; gap: 10px; align-content: start; }
+    .match-item { background: #fff; color: #16204a; border: 3px solid #dbe2ff; border-radius: 20px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px; }
+    .match-item .em { font-size: clamp(38px, 6vw, 56px); line-height: 1.1; }
+    .match-item .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: clamp(17px, 2.5vw, 24px); text-align: center; }
+    .match-item .syl { font-weight: 800; color: var(--coral-d); font-size: 14px; letter-spacing: 1.5px; }
+    .match-item.sel { border-color: var(--amber); background: #fff6e0; transform: scale(1.02); }
+    .match-item.done { border-color: var(--teal); background: #dcfaf4; opacity: .75; pointer-events: none; }
+    .match-item.wrong { animation: shake .4s; border-color: var(--coral); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+    .seq-strip { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; margin: 8px 0 20px; }
+    .seq-slot { width: clamp(64px, 12vw, 96px); aspect-ratio: 1; background: #fff; color: #16204a; border-radius: 20px; border: 3px solid #dbe2ff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; }
+    .seq-slot .em { font-size: clamp(32px, 5.5vw, 50px); line-height: 1.1; }
+    .seq-slot .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 12px; text-align: center; }
+    .seq-slot.ask { border-style: dashed; border-color: var(--amber); background: #fff6e0; font-family: "Baloo 2", sans-serif; font-size: 44px; font-weight: 800; color: var(--amber-d); }
+    .seq-slot.ask.filled { border-style: solid; border-color: var(--teal); background: #dcfaf4; color: #16204a; }
+    .seq-opts { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .seq-opt { width: clamp(96px, 18vw, 132px); aspect-ratio: 1; background: #fff; color: #16204a; border-radius: 24px; border: 3px solid #dbe2ff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; }
+    .seq-opt .em { font-size: clamp(40px, 7vw, 64px); line-height: 1.1; }
+    .seq-opt .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 14px; }
+    .seq-opt.wrong { animation: shake .4s; border-color: var(--coral); opacity: .55; }
+    .seq-opt.right { border-color: var(--teal); background: #dcfaf4; }
+    .win-banner { background: linear-gradient(180deg, #fff3d6, #ffe3a3); color: #5c3d00; border-radius: 24px; padding: 20px; text-align: center; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 26px; margin: 16px 0; }
+    .win-banner small { display: block; font-family: "Nunito", sans-serif; font-weight: 800; font-size: 15px; margin-top: 4px; }
+    .print-note { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; font-weight: 700; color: var(--muted); line-height: 1.55; margin-bottom: 14px; }
+    #print-sheet { background: #fff; color: #1a2340; border-radius: 8px; padding: 26px 22px; }
+    #print-sheet h2 { margin: 0; font-size: 28px; }
+    #print-sheet h2 .fono { color: #e04a5c; }
+    .cut-grid { display: grid; gap: 0; }
+    .cut { border: 2px dashed #9aa7d9; border-radius: 14px; margin: 5px; padding: 14px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; break-inside: avoid; }
+    .cut .em { font-size: 64px; line-height: 1.15; }
+    .cut .wd { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 22px; }
+    .cut .syl { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 17px; color: #e04a5c; }
+    .bingo-print { display: grid; gap: 0; }
+    .bingo-print .cell { border: 2.5px solid #16204a; border-radius: 12px; margin: 4px; padding: 10px 4px; text-align: center; break-inside: avoid; }
+    .seq-print { display: flex; gap: 0; margin-bottom: 10px; flex-wrap: wrap; }
+    .seq-print .cut { flex: 1; min-width: 74px; }
+    .seq-print .cut.empty { border-color: #e8940f; background: #fff8ea; }
+    .sheet-foot { margin-top: 20px; text-align: center; color: #8a97c9; font-weight: 800; font-size: 13px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .wrap { max-width: none; padding: 0; }
+      #view-home, #view-play, .no-print { display: none !important; }
+      #view-print { display: block !important; }
+      #print-sheet { border-radius: 0; padding: 6mm; }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="view-home">
+      <h1 class="logo">Educa<span class="fono">Fono</span></h1>
+      <p class="tagline">Pedagogia e fonoaudiologia para crianças de 2 a 7 anos</p>
+      <svg class="wave" width="230" height="14" viewBox="0 0 230 14" aria-hidden="true">
+        <path d="M2 8 Q 16 1, 30 8 T 58 8 T 86 8 T 114 8 T 142 8 T 170 8 T 198 8 T 226 8" fill="none" stroke="#ffb340" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h2 class="hero-q">Que recurso você quer <span class="hl">criar</span> hoje?</h2>
+      <p class="hero-sub">Pedagogia e fono, juntas ou separadas, para usar na tela ou imprimir e recortar. Grátis, sem conta, no celular, tablet ou PC.</p>
+
+      <div class="panel">
+        <h2>Criador guiado</h2>
+        <p class="lede">Escolha o tipo de recurso, a área, o tema e a idade passo a passo.</p>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        <div class="steps" id="steps" aria-label="Passos do criador"></div>
+        <div class="step-title" id="step-title"></div>
+        <div class="opts" id="opts"></div>
+        <div class="wizard-nav">
+          <button class="btn btn-ghost" id="btn-back-step">← Voltar</button>
+          <button class="btn btn-coral btn-next" id="btn-next-step">Continuar →</button>
+        </div>
+        <div class="action-bar">
+          <button class="dice" id="btn-surprise" aria-label="Surpresa" title="Surpresa!">🎲</button>
+          <button class="btn btn-teal" id="btn-play">▶ Usar na tela</button>
+          <button class="btn btn-amber" id="btn-print">🖨 Imprimir</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Ideias para começar com um toque</h2>
+      <div class="chips" id="ideas"></div>
+
+      <h2 class="section-title">Meus recursos</h2>
+      <div id="saved-area"></div>
+
+      <p class="foot"><b>EducaFono</b> — adaptado para app (PWA / WebViewer).<br>Os recursos ficam salvos neste aparelho.</p>
+    </section>
+
+    <section id="view-play" class="hidden">
+      <div class="play-head">
+        <button class="back" id="play-back" aria-label="Voltar ao criador">←</button>
+        <div class="play-title"><h2 id="play-title"></h2><p id="play-sub"></p></div>
+      </div>
+      <div id="play-area"></div>
+      <div class="play-tools">
+        <button class="btn btn-ghost" id="play-reshuffle">🔀 Novo embaralhamento</button>
+        <button class="btn btn-amber" id="play-print">🖨 Imprimir este</button>
+      </div>
+    </section>
+
+    <section id="view-print" class="hidden">
+      <div class="play-head no-print">
+        <button class="back" id="print-back" aria-label="Voltar">←</button>
+        <div class="play-title"><h2>Pronto para imprimir</h2><p id="print-sub"></p></div>
+      </div>
+      <div class="print-note no-print">No navegador, use <b>Imprimir / Salvar como PDF</b>. No WebViewer do Kodular, você pode conectar um botão nativo de impressão ou compartilhar.</div>
+      <div class="play-tools no-print" style="margin:0 0 16px">
+        <button class="btn btn-teal" id="print-play">▶ Usar na tela</button>
+        <button class="btn btn-amber" id="print-now">🖨 Imprimir agora</button>
+      </div>
+      <div id="print-sheet"></div>
+    </section>
+  </div>
+
+  <script>
+    "use strict";
+    function it(emoji, word, syllables, extra) {
+      var o = { id: word, emoji: emoji, word: word, syllables: syllables };
+      if (extra) for (var k in extra) o[k] = extra[k];
+      return o;
+    }
+
+    var THEMES = [
+      { id: "animais", label: "Animais", emoji: "🐾", prompt: "Que som esse animal faz? Imite junto!", items: [
+        it("🐶","CACHORRO","CA-CHOR-RO"), it("🐱","GATO","GA-TO"), it("🐰","COELHO","CO-E-LHO"), it("🦁","LEÃO","LE-ÃO"),
+        it("🐷","PORCO","POR-CO"), it("🐮","VACA","VA-CA"), it("🐔","GALINHA","GA-LI-NHA"), it("🦆","PATO","PA-TO"),
+        it("🐸","SAPO","SA-PO"), it("🐴","CAVALO","CA-VA-LO"), it("🦋","BORBOLETA","BOR-BO-LE-TA"), it("🐝","ABELHA","A-BE-LHA"),
+        it("🐢","TARTARUGA","TAR-TA-RU-GA"), it("🐘","ELEFANTE","E-LE-FAN-TE"), it("🦒","GIRAFA","GI-RA-FA"), it("🐟","PEIXE","PEI-XE")
+      ]},
+      { id: "frutas", label: "Frutas", emoji: "🍓", prompt: "Qual é a cor dessa fruta? Você já provou?", items: [
+        it("🍎","MAÇÃ","MA-ÇÃ"), it("🍌","BANANA","BA-NA-NA"), it("🍇","UVA","U-VA"), it("🍓","MORANGO","MO-RAN-GO"),
+        it("🍊","LARANJA","LA-RAN-JA"), it("🍉","MELANCIA","ME-LAN-CI-A"), it("🍍","ABACAXI","A-BA-CA-XI"), it("🥭","MANGA","MAN-GA"),
+        it("🍐","PERA","PE-RA"), it("🍑","PÊSSEGO","PÊS-SE-GO"), it("🍒","CEREJA","CE-RE-JA"), it("🥝","KIWI","KI-WI"),
+        it("🍋","LIMÃO","LI-MÃO"), it("🥥","COCO","CO-CO"), it("🍈","MELÃO","ME-LÃO"), it("🫐","AMORA","A-MO-RA")
+      ]},
+      { id: "cores", label: "Cores", emoji: "🎨", prompt: "Aponte algo dessa cor aqui na sala!", items: [
+        it("🟥","VERMELHO","VER-ME-LHO",{color:"#ef4444"}), it("🟦","AZUL","A-ZUL",{color:"#3b82f6"}),
+        it("🟩","VERDE","VER-DE",{color:"#22c55e"}), it("🟨","AMARELO","A-MA-RE-LO",{color:"#facc15"}),
+        it("🟧","LARANJA","LA-RAN-JA",{color:"#f97316"}), it("🟪","ROXO","RO-XO",{color:"#a855f7"}),
+        it("🩷","ROSA","RO-SA",{color:"#ec4899"}), it("🟫","MARROM","MAR-ROM",{color:"#92400e"}),
+        it("⬛","PRETO","PRE-TO",{color:"#26262b"}), it("⬜","BRANCO","BRAN-CO",{color:"#f8fafc"}),
+        it("🩵","AZUL CLARO","A-ZUL CLA-RO",{color:"#7dd3fc"}), it("🩶","CINZA","CIN-ZA",{color:"#9ca3af"}),
+        it("🟡","DOURADO","DOU-RA-DO",{color:"#eab308"}), it("🟣","LILÁS","LI-LÁS",{color:"#c4b5fd"}),
+        it("🧡","CORAL","CO-RAL",{color:"#ff7f6b"}), it("🌿","VERDE CLARO","VER-DE CLA-RO",{color:"#86efac"})
+      ]},
+      { id: "numeros", label: "Números", emoji: "🔢", prompt: "Conte as bolinhas apontando com o dedo!", items: [
+        ["1","UM","UM"],["2","DOIS","DOIS"],["3","TRÊS","TRÊS"],["4","QUATRO","QUA-TRO"],["5","CINCO","CIN-CO"],
+        ["6","SEIS","SEIS"],["7","SETE","SE-TE"],["8","OITO","OI-TO"],["9","NOVE","NO-VE"],["10","DEZ","DEZ"],
+        ["11","ONZE","ON-ZE"],["12","DOZE","DO-ZE"],["13","TREZE","TRE-ZE"],["14","QUATORZE","QUA-TOR-ZE"],
+        ["15","QUINZE","QUIN-ZE"],["16","DEZESSEIS","DE-ZES-SEIS"]
+      ].map(function(a){ return it("🔢", a[1], a[2], { big: a[0], dots: Number(a[0]) }); })},
+      { id: "letras", label: "Letras", emoji: "🔤", prompt: "Que outra palavra começa com essa letra?", items: [
+        it("🐝","ABELHA","A-BE-LHA",{big:"A"}), it("⚽","BOLA","BO-LA",{big:"B"}), it("🏠","CASA","CA-SA",{big:"C"}),
+        it("🎲","DADO","DA-DO",{big:"D"}), it("🐘","ELEFANTE","E-LE-FAN-TE",{big:"E"}), it("🌸","FLOR","FLOR",{big:"F"}),
+        it("🐱","GATO","GA-TO",{big:"G"}), it("🚁","HELICÓPTERO","HE-LI-CÓP-TE-RO",{big:"H"}), it("🏝️","ILHA","I-LHA",{big:"I"}),
+        it("🐊","JACARÉ","JA-CA-RÉ",{big:"J"}), it("🥝","KIWI","KI-WI",{big:"K"}), it("🦁","LEÃO","LE-ÃO",{big:"L"}),
+        it("🍎","MAÇÃ","MA-ÇÃ",{big:"M"}), it("☁️","NUVEM","NU-VEM",{big:"N"}), it("👁️","OLHO","O-LHO",{big:"O"}),
+        it("🦆","PATO","PA-TO",{big:"P"})
+      ]},
+      { id: "corpo", label: "Corpo humano", emoji: "🧍", prompt: "Mostre no seu corpo onde fica!", items: [
+        it("👁️","OLHO","O-LHO"), it("👂","ORELHA","O-RE-LHA"), it("👃","NARIZ","NA-RIZ"), it("👄","BOCA","BO-CA"),
+        it("✋","MÃO","MÃO"), it("🦶","PÉ","PÉ"), it("🦵","PERNA","PER-NA"), it("💪","BRAÇO","BRA-ÇO"),
+        it("🦷","DENTE","DEN-TE"), it("👅","LÍNGUA","LÍN-GUA"), it("❤️","CORAÇÃO","CO-RA-ÇÃO"), it("🧠","CÉREBRO","CÉ-RE-BRO"),
+        it("🦴","OSSO","OS-SO"), it("💇","CABELO","CA-BE-LO"), it("🗣️","CABEÇA","CA-BE-ÇA"), it("☝️","DEDO","DE-DO")
+      ]},
+      { id: "transporte", label: "Meios de transporte", emoji: "🚌", prompt: "Ele anda na rua, voa ou navega?", items: [
+        it("🚗","CARRO","CAR-RO"), it("🚌","ÔNIBUS","Ô-NI-BUS"), it("🚲","BICICLETA","BI-CI-CLE-TA"), it("✈️","AVIÃO","A-VI-ÃO"),
+        it("🚂","TREM","TREM"), it("🚁","HELICÓPTERO","HE-LI-CÓP-TE-RO"), it("⛵","BARCO","BAR-CO"), it("🏍️","MOTO","MO-TO"),
+        it("🚚","CAMINHÃO","CA-MI-NHÃO"), it("🚀","FOGUETE","FO-GUE-TE"), it("🚑","AMBULÂNCIA","AM-BU-LÂN-CI-A"), it("🛴","PATINETE","PA-TI-NE-TE"),
+        it("🚒","BOMBEIROS","BOM-BEI-ROS"), it("🚜","TRATOR","TRA-TOR"), it("🎈","BALÃO","BA-LÃO"), it("🚢","NAVIO","NA-VI-O")
+      ]},
+      { id: "alimentos", label: "Alimentos", emoji: "🍞", prompt: "Isso se come no café da manhã ou no almoço?", items: [
+        it("🍞","PÃO","PÃO"), it("🧀","QUEIJO","QUEI-JO"), it("🥚","OVO","O-VO"), it("🥛","LEITE","LEI-TE"),
+        it("🍚","ARROZ","AR-ROZ"), it("🍕","PIZZA","PIZ-ZA"), it("🎂","BOLO","BO-LO"), it("🍨","SORVETE","SOR-VE-TE"),
+        it("🥕","CENOURA","CE-NOU-RA"), it("🍅","TOMATE","TO-MA-TE"), it("🥦","BRÓCOLIS","BRÓ-CO-LIS"), it("🌽","MILHO","MI-LHO"),
+        it("🍝","MACARRÃO","MA-CAR-RÃO"), it("🥪","SANDUÍCHE","SAN-DU-Í-CHE"), it("🍪","BISCOITO","BIS-COI-TO"), it("🍿","PIPOCA","PI-PO-CA")
+      ]},
+      { id: "emocoes", label: "Emoções", emoji: "😊", prompt: "Faça essa carinha! Quando você se sente assim?", items: [
+        it("😄","ALEGRE","A-LE-GRE"), it("😢","TRISTE","TRIS-TE"), it("😠","BRAVO","BRA-VO"), it("😴","CANSADO","CAN-SA-DO"),
+        it("😮","SURPRESO","SUR-PRE-SO"), it("😨","COM MEDO","COM ME-DO"), it("🥰","AMOROSO","A-MO-RO-SO"), it("😂","RINDO","RIN-DO"),
+        it("🤩","ANIMADO","A-NI-MA-DO"), it("😌","CALMO","CAL-MO"), it("🤔","PENSANDO","PEN-SAN-DO"), it("🤢","ENJOADO","EN-JO-A-DO"),
+        it("😎","CONFIANTE","CON-FI-AN-TE"), it("🤗","QUERENDO COLO","QUE-REN-DO CO-LO"), it("🤤","COM FOME","COM FO-ME"), it("🫶","CARINHOSO","CA-RI-NHO-SO")
+      ]}
+    ];
+
+    var TYPES = [
+      { id: "cartoes", label: "Cartões de vocabulário", emoji: "🃏", desc: "Figura grande e palavra, um de cada vez" },
+      { id: "memoria", label: "Jogo da memória", emoji: "🧠", desc: "Virar cartas e achar os pares" },
+      { id: "bingo", label: "Bingo", emoji: "🎟️", desc: "Cartela para marcar e sorteio das figuras" },
+      { id: "pareamento", label: "Pareamento figura-palavra", emoji: "🔗", desc: "Ligar cada figura à sua palavra" },
+      { id: "sequencia", label: "Sequência / ordenação", emoji: "🧩", desc: "Descobrir o que vem depois no padrão" }
+    ];
+    var AREAS = [
+      { id: "pedagogia", label: "Pedagogia", emoji: "📚", desc: "Reconhecer, nomear e explorar o tema" },
+      { id: "fono", label: "Fonoaudiologia", emoji: "🗣️", desc: "Sílabas separadas e repetição em voz alta" },
+      { id: "ambas", label: "As duas juntas", emoji: "✨", desc: "Explorar o tema e treinar a fala" }
+    ];
+    var AGES = [
+      { id: "2-3", label: "2-3 anos", emoji: "🌱", desc: "Poucas figuras, bem grandes" },
+      { id: "4-5", label: "4-5 anos", emoji: "🌿", desc: "Quantidade média, mais desafio" },
+      { id: "6-7", label: "6-7 anos", emoji: "🌳", desc: "Mais itens e padrões maiores" }
+    ];
+    var IDEAS = [
+      { label: "Jogo da memória de animais", emoji: "🐾", config: { type: "memoria", area: "ambas", theme: "animais", age: "4-5" } },
+      { label: "Bingo de frutas", emoji: "🍓", config: { type: "bingo", area: "pedagogia", theme: "frutas", age: "4-5" } },
+      { label: "Cartões de emoções", emoji: "😊", config: { type: "cartoes", area: "ambas", theme: "emocoes", age: "2-3" } },
+      { label: "Pareamento de letras", emoji: "🔤", config: { type: "pareamento", area: "fono", theme: "letras", age: "6-7" } },
+      { label: "Sequência de cores", emoji: "🎨", config: { type: "sequencia", area: "pedagogia", theme: "cores", age: "4-5" } },
+      { label: "Cartões do corpo humano", emoji: "🧍", config: { type: "cartoes", area: "fono", theme: "corpo", age: "2-3" } }
+    ];
+
+    function $(id) { return document.getElementById(id); }
+    function themeById(id) { return THEMES.find(function(t){ return t.id === id; }) || THEMES[0]; }
+    function findById(list, id) { return list.find(function(x){ return x.id === id; }) || list[0]; }
+    function typeLabel(id) { return findById(TYPES, id).label; }
+    function areaLabel(id) { return id === "pedagogia" ? "só pedagogia" : id === "fono" ? "só fonoaudiologia" : "pedagogia + fono"; }
+    function ageLabel(id) { return findById(AGES, id).label; }
+    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+    function byAge(age, s, m, b) { return age === "2-3" ? s : age === "4-5" ? m : b; }
+    function bingoSize(age) { return byAge(age, 2, 3, 4); }
+    function showFono(c) { return c.area === "fono" || c.area === "ambas"; }
+    function showPed(c) { return c.area === "pedagogia" || c.area === "ambas"; }
+
+    function rng(seed) {
+      var a = (seed >>> 0) || 1;
+      return function() {
+        a = (a + 0x6d2b79f5) >>> 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function shuffled(arr, seed) {
+      var rand = rng(seed), out = arr.slice();
+      for (var i = out.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+      }
+      return out;
+    }
+
+    function resourceItems(config) {
+      var theme = themeById(config.theme);
+      var ordered = config.theme === "numeros" || config.theme === "letras";
+      if (config.type === "cartoes") {
+        var n = byAge(config.age, 6, 9, 12);
+        return ordered ? theme.items.slice(0, n) : shuffled(theme.items, config.seed).slice(0, n);
+      }
+      if (config.type === "memoria") return shuffled(theme.items, config.seed).slice(0, byAge(config.age, 3, 6, 8));
+      if (config.type === "bingo") return shuffled(theme.items, config.seed).slice(0, byAge(config.age, 6, 12, 16));
+      if (config.type === "pareamento") return shuffled(theme.items, config.seed).slice(0, byAge(config.age, 4, 6, 8));
+      return shuffled(theme.items, config.seed).slice(0, 6);
+    }
+
+    function visualHTML(item, themeId, big) {
+      if (item.color) return '<div class="' + (big ? "blob" : "mini-blob") + '" style="background:' + item.color + '" role="img" aria-label="' + esc(item.word) + '"></div>';
+      if (themeId === "numeros" && item.big) {
+        var dots = "";
+        if (big) {
+          dots = '<div class="dots-row">';
+          for (var i = 0; i < Math.min(item.dots, 16); i++) dots += "<i></i>";
+          dots += "</div>";
+        }
+        return '<div class="' + (big ? "big-visual" : "mini-big") + '">' + esc(item.big) + "</div>" + dots;
+      }
+      if (themeId === "letras" && item.big && big) {
+        return '<div class="big-visual">' + esc(item.emoji) + '<span class="letter-badge">' + esc(item.big) + "</span></div>";
+      }
+      return '<div class="' + (big ? "big-visual" : "em") + '">' + esc(item.emoji) + "</div>";
+    }
+    function smallVisual(item, themeId) { return visualHTML(item, themeId, false); }
+
+    function notifyBridge(eventName, payload) {
+      try {
+        if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+          window.AppInventor.setWebViewString(JSON.stringify({ event: eventName, payload: payload }));
+        }
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "pt-BR"; u.rate = 0.82; u.pitch = 1.05;
+        var voices = window.speechSynthesis.getVoices() || [];
+        for (var i = 0; i < voices.length; i++) {
+          if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("pt") === 0) { u.voice = voices[i]; break; }
+        }
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function speakItem(item) { speak(item.word.toLowerCase()); }
+    function speakSyllables(item) { speak(item.syllables.split("-").join(", ").toLowerCase() + " — " + item.word.toLowerCase() + "!"); }
+
+    var config = { type: "cartoes", area: "pedagogia", theme: "animais", age: "4-5", seed: Math.floor(Math.random() * 1e9) };
+    var step = 0, current = null;
+    var LS_KEY = "educafono-recursos-v1", savedCache = null;
+
+    function loadSaved() {
+      if (savedCache) return savedCache;
+      try {
+        var raw = window.localStorage.getItem(LS_KEY);
+        savedCache = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(savedCache)) savedCache = [];
+      } catch (e) { savedCache = []; }
+      return savedCache;
+    }
+    function persistSaved() { try { window.localStorage.setItem(LS_KEY, JSON.stringify(savedCache)); } catch (e) {} }
+    function configKey(c) { return [c.type, c.area, c.theme, c.age, c.seed].join("|"); }
+    function saveResource(c) {
+      var list = loadSaved(), key = configKey(c);
+      for (var i = 0; i < list.length; i++) if (configKey(list[i]) === key) { list.splice(i, 1); break; }
+      list.unshift({ type: c.type, area: c.area, theme: c.theme, age: c.age, seed: c.seed, at: Date.now() });
+      savedCache = list.slice(0, 30);
+      persistSaved();
+      renderSaved();
+    }
+    function summaryText(c) { return typeLabel(c.type) + " · tema: " + themeById(c.theme).label.toLowerCase() + " · " + ageLabel(c.age) + " · " + areaLabel(c.area); }
+
+    var STEP_DEFS = [
+      { key: "type", tab: "Recurso", title: "1. Que tipo de recurso?", cols: "cols2", options: function(){ return TYPES; } },
+      { key: "area", tab: "Área", title: "2. Pedagogia, fono ou as duas?", cols: "cols3", options: function(){ return AREAS; } },
+      { key: "theme", tab: "Tema", title: "3. Qual é o tema?", cols: "cols3", options: function(){ return THEMES.map(function(t){ return { id:t.id, label:t.label, emoji:t.emoji, desc:"" }; }); } },
+      { key: "age", tab: "Idade", title: "4. Para que idade?", cols: "cols3", options: function(){ return AGES; } }
+    ];
+
+    function renderWizard() {
+      $("summary").innerHTML = "Você está criando: <b>" + esc(summaryText(config)) + "</b>.";
+      $("steps").innerHTML = STEP_DEFS.map(function(s, i){
+        var cls = i === step ? "on" : i < step ? "done" : "";
+        return '<button class="step-dot ' + cls + '" data-step="' + i + '"><span class="n">' + (i < step ? "✓" : (i + 1)) + "</span>" + esc(s.tab) + "</button>";
+      }).join("");
+      Array.prototype.forEach.call($("steps").children, function(btn){
+        btn.addEventListener("click", function(){ step = Number(btn.getAttribute("data-step")); renderWizard(); });
+      });
+      var def = STEP_DEFS[step];
+      $("step-title").textContent = def.title;
+      var opts = $("opts");
+      opts.className = "opts " + def.cols;
+      opts.innerHTML = "";
+      def.options().forEach(function(o){
+        var b = document.createElement("button");
+        b.className = "opt" + (config[def.key] === o.id ? " sel" : "");
+        b.innerHTML = '<span class="em">' + esc(o.emoji) + '</span><span class="tx"><b>' + esc(o.label) + "</b>" + (o.desc ? "<span>" + esc(o.desc) + "</span>" : "") + "</span>";
+        b.addEventListener("click", function(){
+          config[def.key] = o.id;
+          config.seed = Math.floor(Math.random() * 1e9);
+          renderWizard();
+          if (step < STEP_DEFS.length - 1) setTimeout(function(){ step++; renderWizard(); }, 180);
+        });
+        opts.appendChild(b);
+      });
+      $("btn-back-step").disabled = step === 0;
+      $("btn-next-step").textContent = step === STEP_DEFS.length - 1 ? "Pronto! Use os botões abaixo" : "Continuar →";
+      $("btn-next-step").disabled = step === STEP_DEFS.length - 1;
+    }
+
+    $("btn-back-step").addEventListener("click", function(){ if (step > 0) { step--; renderWizard(); } });
+    $("btn-next-step").addEventListener("click", function(){ if (step < STEP_DEFS.length - 1) { step++; renderWizard(); } });
+
+    function renderIdeas() {
+      var box = $("ideas"); box.innerHTML = "";
+      IDEAS.forEach(function(idea){
+        var b = document.createElement("button");
+        b.className = "chip";
+        b.innerHTML = "<span>" + esc(idea.emoji) + "</span>" + esc(idea.label);
+        b.addEventListener("click", function(){
+          config = { type:idea.config.type, area:idea.config.area, theme:idea.config.theme, age:idea.config.age, seed:Math.floor(Math.random()*1e9) };
+          step = 0; renderWizard(); openPlay(config);
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function renderSaved() {
+      var list = loadSaved(), box = $("saved-area");
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">Nenhum recurso salvo ainda. Crie o primeiro no criador guiado.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="saved-list"></div>';
+      var wrap = box.firstChild;
+      list.forEach(function(c, idx){
+        var row = document.createElement("div");
+        row.className = "saved";
+        var when = c.at ? new Date(c.at).toLocaleDateString("pt-BR") : "";
+        row.innerHTML = '<span class="em">' + esc(findById(TYPES,c.type).emoji) + '</span><span class="tx"><b>' + esc(typeLabel(c.type) + " de " + themeById(c.theme).label.toLowerCase()) + "</b><span>" + esc(ageLabel(c.age) + " · " + areaLabel(c.area) + (when ? " · " + when : "")) + "</span></span>";
+        var open = document.createElement("button");
+        open.className = "open"; open.textContent = "Abrir";
+        open.addEventListener("click", function(){ config = { type:c.type, area:c.area, theme:c.theme, age:c.age, seed:c.seed }; step = 0; renderWizard(); openPlay(config); });
+        var del = document.createElement("button");
+        del.className = "del"; del.textContent = "✕";
+        del.addEventListener("click", function(){ savedCache.splice(idx, 1); persistSaved(); renderSaved(); });
+        row.appendChild(open); row.appendChild(del); wrap.appendChild(row);
+      });
+    }
+
+    $("btn-surprise").addEventListener("click", function(){
+      function pick(list){ return list[Math.floor(Math.random()*list.length)].id; }
+      config = { type:pick(TYPES), area:pick(AREAS), theme:pick(THEMES), age:pick(AGES), seed:Math.floor(Math.random()*1e9) };
+      step = 0; renderWizard(); openPlay(config);
+    });
+    $("btn-play").addEventListener("click", function(){ openPlay(config); });
+    $("btn-print").addEventListener("click", function(){ openPrint(config); });
+
+    function show(view) {
+      ["view-home","view-play","view-print"].forEach(function(id){ $(id).classList.toggle("hidden", id !== view); });
+      window.scrollTo(0, 0);
+      notifyBridge("viewChanged", view);
+    }
+    $("play-back").addEventListener("click", function(){ show("view-home"); });
+    $("print-back").addEventListener("click", function(){ show("view-home"); });
+    $("play-print").addEventListener("click", function(){ if (current) openPrint(current); });
+    $("print-play").addEventListener("click", function(){ if (current) openPlay(current); });
+    $("print-now").addEventListener("click", function(){ window.print(); });
+    $("play-reshuffle").addEventListener("click", function(){
+      if (!current) return;
+      current = { type:current.type, area:current.area, theme:current.theme, age:current.age, seed:Math.floor(Math.random()*1e9) };
+      config = Object.assign({}, current); renderWizard(); openPlay(current);
+    });
+
+    function openPlay(c) {
+      current = Object.assign({}, c); saveResource(c);
+      $("play-title").textContent = findById(TYPES, c.type).emoji + " " + typeLabel(c.type);
+      $("play-sub").textContent = themeById(c.theme).label + " · " + ageLabel(c.age) + " · " + areaLabel(c.area);
+      show("view-play");
+      var area = $("play-area"); area.innerHTML = "";
+      if (c.type === "cartoes") playCartoes(c, area);
+      else if (c.type === "memoria") playMemoria(c, area);
+      else if (c.type === "bingo") playBingo(c, area);
+      else if (c.type === "pareamento") playPareamento(c, area);
+      else playSequencia(c, area);
+    }
+
+    function playCartoes(c, area) {
+      var items = resourceItems(c), theme = themeById(c.theme), idx = 0;
+      area.innerHTML = '<div class="big-card" id="card-box"></div><div class="card-nav"><button class="arrow" id="card-prev">‹</button><div class="speak-btns"><button class="btn btn-teal" id="card-speak">🔊 Ouvir a palavra</button>' + (showFono(c) ? '<button class="btn btn-coral" id="card-syl">🗣 Ouvir as sílabas</button>' : '') + '</div><button class="arrow" id="card-next">›</button></div><div class="counter" id="card-counter"></div><div class="thumb-row" id="card-thumbs"></div>';
+      var thumbs = $("card-thumbs");
+      items.forEach(function(item, i){
+        var t = document.createElement("button"); t.className = "thumb";
+        t.innerHTML = item.color ? '<span class="mini-blob" style="display:block;width:30px;height:30px;background:' + item.color + '"></span>' : (c.theme === "numeros" ? '<b>' + esc(item.big) + '</b>' : esc(item.emoji));
+        t.addEventListener("click", function(){ idx = i; draw(); });
+        thumbs.appendChild(t);
+      });
+      function draw(){
+        var item = items[idx];
+        $("card-box").innerHTML = visualHTML(item, c.theme, true) + '<div class="big-word">' + esc(item.word) + '</div>' + (showFono(c) ? '<div class="big-syl">' + esc(item.syllables) + '</div>' : '') + (showPed(c) ? '<div class="big-prompt">' + esc(theme.prompt) + '</div>' : '') + (showFono(c) ? '<div class="big-prompt">Repita em voz alta, sílaba por sílaba.</div>' : '');
+        $("card-counter").textContent = "Cartão " + (idx + 1) + " de " + items.length;
+        Array.prototype.forEach.call(thumbs.children, function(t, i){ t.classList.toggle("on", i === idx); });
+      }
+      $("card-prev").addEventListener("click", function(){ idx = (idx - 1 + items.length) % items.length; draw(); });
+      $("card-next").addEventListener("click", function(){ idx = (idx + 1) % items.length; draw(); });
+      $("card-speak").addEventListener("click", function(){ speakItem(items[idx]); });
+      var syl = $("card-syl"); if (syl) syl.addEventListener("click", function(){ speakSyllables(items[idx]); });
+      $("card-box").addEventListener("click", function(){ speakItem(items[idx]); });
+      draw();
+    }
+
+    function playMemoria(c, area) {
+      var items = resourceItems(c), deck = shuffled(items.concat(items), c.seed + 3);
+      var cols = window.innerWidth >= 900 ? Math.min(deck.length, 6) : (items.length <= 3 ? 3 : 4);
+      area.innerHTML = '<div class="status-line" id="mem-status"></div><div class="mem-grid" id="mem-grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))"></div><div id="mem-win"></div>';
+      var grid = $("mem-grid"), open = [], matched = 0, moves = 0, lock = false;
+      function status(){ $("mem-status").innerHTML = 'Pares: <span class="star">' + matched + '</span> de ' + items.length + ' · Tentativas: ' + moves; }
+      deck.forEach(function(item){
+        var card = document.createElement("button"); card.className = "mem-card";
+        card.innerHTML = '<span class="mem-inner"><span class="mem-face mem-back">?</span><span class="mem-face mem-front">' + smallVisual(item, c.theme) + '<span class="wd">' + esc(showFono(c) ? item.syllables : item.word) + '</span></span></span>';
+        card.addEventListener("click", function(){
+          if (lock || card.classList.contains("flip")) return;
+          speakItem(item); card.classList.add("flip"); open.push({ card: card, item: item });
+          if (open.length === 2) {
+            moves++; status();
+            if (open[0].item.id === open[1].item.id) {
+              open.forEach(function(o){ o.card.classList.add("matched"); });
+              matched++; open = []; status();
+              if (matched === items.length) { $("mem-win").innerHTML = '<div class="win-banner">Você achou todos os pares!<small>Em ' + moves + ' tentativas.</small></div>'; speak("Parabéns! Você achou todos os pares!"); }
+            } else {
+              lock = true; var pair = open.slice(); open = [];
+              setTimeout(function(){ pair.forEach(function(o){ o.card.classList.remove("flip"); }); lock = false; }, 950);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+      status();
+    }
+
+    function playBingo(c, area) {
+      var bag = resourceItems(c), size = bingoSize(c.age);
+      var board = shuffled(bag, c.seed + 7).slice(0, size * size), drawOrder = shuffled(bag, c.seed + 13);
+      var drawn = [], marked = {};
+      area.innerHTML = '<div class="bingo-top"><div class="draw-box" id="draw-box"><div class="hint">Toque em "Sortear"<br>para começar</div></div><button class="btn btn-coral draw-btn" id="draw-btn">🎲<br>Sortear</button></div><div class="status-line" id="bingo-status">Marque na cartela a figura sorteada.</div><div class="bingo-grid" id="bingo-grid" style="grid-template-columns:repeat(' + size + ',minmax(0,1fr))"></div><div class="drawn-row" id="drawn-row"></div><div id="bingo-win"></div>';
+      var grid = $("bingo-grid"), cells = [];
+      board.forEach(function(item, i){
+        var cell = document.createElement("button"); cell.className = "bingo-cell";
+        cell.innerHTML = smallVisual(item, c.theme) + '<span class="wd">' + esc(showFono(c) ? item.syllables : item.word) + '</span>';
+        cell.addEventListener("click", function(){ marked[i] = !marked[i]; cell.classList.toggle("marked", !!marked[i]); if (marked[i]) speakItem(item); checkBingo(); });
+        grid.appendChild(cell); cells.push({ cell: cell, item: item });
+      });
+      function checkBingo(){
+        var lines = [];
+        for (var r = 0; r < size; r++) { var row = []; for (var col = 0; col < size; col++) row.push(r * size + col); lines.push(row); }
+        for (var col2 = 0; col2 < size; col2++) { var cc = []; for (var r2 = 0; r2 < size; r2++) cc.push(r2 * size + col2); lines.push(cc); }
+        var d1 = [], d2 = [];
+        for (var i = 0; i < size; i++) { d1.push(i * size + i); d2.push(i * size + (size - 1 - i)); }
+        lines.push(d1, d2);
+        var won = lines.some(function(line){ return line.every(function(idx){ return marked[idx]; }); });
+        if (won && !$("bingo-win").innerHTML) { $("bingo-win").innerHTML = '<div class="win-banner">BINGO!<small>Você completou uma linha!</small></div>'; speak("Bingo! Parabéns!"); }
+        if (!won) $("bingo-win").innerHTML = "";
+      }
+      $("draw-btn").addEventListener("click", function(){
+        if (drawn.length >= drawOrder.length) { $("bingo-status").textContent = "Acabaram as fichas! Embaralhe para jogar de novo."; return; }
+        var item = drawOrder[drawn.length]; drawn.push(item);
+        $("draw-box").innerHTML = smallVisual(item, c.theme) + '<div class="wd">' + esc(item.word) + '</div>' + (showFono(c) ? '<div style="font-weight:800;color:#e04a5c;letter-spacing:2px">' + esc(item.syllables) + '</div>' : '');
+        speakItem(item);
+        cells.forEach(function(entry){ if (entry.item.id === item.id) entry.cell.classList.add("drawn"); });
+        $("bingo-status").textContent = "Saiu: " + item.word;
+        $("drawn-row").innerHTML = '<span class="lbl">Já saíram (' + drawn.length + '/' + drawOrder.length + '):</span>' + drawn.map(function(d){ return '<span class="drawn-chip">' + esc(d.emoji) + ' ' + esc(d.word) + '</span>'; }).join("");
+        if (drawn.length >= drawOrder.length) $("draw-btn").innerHTML = "Fim";
+      });
+    }
+
+    function playPareamento(c, area) {
+      var items = resourceItems(c), words = shuffled(items, c.seed + 5), selected = null, done = 0;
+      area.innerHTML = '<div class="status-line" id="match-status">Toque numa figura e depois na palavra dela.</div><div class="match-cols"><div class="match-col" id="match-figs"></div><div class="match-col" id="match-words"></div></div><div id="match-win"></div>';
+      var figBox = $("match-figs"), wordBox = $("match-words"), figBtns = {};
+      items.forEach(function(item){
+        var b = document.createElement("button"); b.className = "match-item";
+        b.innerHTML = smallVisual(item, c.theme) + (c.theme === "letras" && item.big ? '<span class="syl">letra ' + esc(item.big) + '</span>' : '');
+        b.addEventListener("click", function(){
+          if (b.classList.contains("done")) return;
+          Object.keys(figBtns).forEach(function(k){ figBtns[k].classList.remove("sel"); });
+          selected = item; b.classList.add("sel"); speakItem(item);
+          $("match-status").textContent = "Agora toque na palavra: " + item.word;
+        });
+        figBtns[item.id] = b; figBox.appendChild(b);
+      });
+      words.forEach(function(item){
+        var b = document.createElement("button"); b.className = "match-item";
+        b.innerHTML = '<span class="wd">' + esc(c.theme === "numeros" && item.big ? item.big : item.word) + '</span>' + (showFono(c) ? '<span class="syl">' + esc(item.syllables) + '</span>' : '');
+        b.addEventListener("click", function(){
+          if (b.classList.contains("done")) return;
+          if (!selected) { speakItem(item); $("match-status").textContent = "Primeiro toque numa figura da esquerda."; return; }
+          if (selected.id === item.id) {
+            b.classList.add("done"); figBtns[item.id].classList.remove("sel"); figBtns[item.id].classList.add("done");
+            selected = null; done++; speak("Muito bem! " + item.word.toLowerCase() + "!");
+            $("match-status").innerHTML = 'Pares certos: <span class="star">' + done + '</span> de ' + items.length;
+            if (done === items.length) { $("match-win").innerHTML = '<div class="win-banner">Você ligou todas as figuras!</div>'; speak("Parabéns!"); }
+          } else {
+            b.classList.add("wrong"); setTimeout(function(){ b.classList.remove("wrong"); }, 450);
+            $("match-status").textContent = "Essa não é... tente outra palavra.";
+          }
+        });
+        wordBox.appendChild(b);
+      });
+    }
+
+    function playSequencia(c, area) {
+      var pool = resourceItems(c), round = 0, totalRounds = 5, stars = 0;
+      area.innerHTML = '<div class="status-line" id="seq-status"></div><div class="seq-strip" id="seq-strip"></div><div class="status-line">O que vem depois? Toque na resposta</div><div class="seq-opts" id="seq-opts"></div><div id="seq-win"></div>';
+      function patternFor(r) {
+        var items = shuffled(pool, c.seed + 31 * r + 17), A = items[0], B = items[1], C = items[2];
+        var kind = c.age === "2-3" ? (r % 2 === 0 ? [A,B,A,B,A] : [A,A,B,A,A]) : c.age === "4-5" ? [[A,B,A,B,A],[A,A,B,B,A],[A,B,C,A,B]][r % 3] : [[A,B,C,A,B],[A,B,B,A,B],[A,A,B,C,A]][r % 3];
+        var answer = c.age === "2-3" ? B : c.age === "4-5" ? [B,B,C][r % 3] : [C,B,B][r % 3];
+        return { seq: kind, answer: answer, options: shuffled([answer].concat(items.slice(3,5)), c.seed + 97 + r) };
+      }
+      function drawRound() {
+        var p = patternFor(round);
+        $("seq-status").innerHTML = 'Rodada ' + (round + 1) + ' de ' + totalRounds + ' · <span class="star">' + "★".repeat(stars) + '</span>';
+        var strip = $("seq-strip"); strip.innerHTML = "";
+        p.seq.forEach(function(item){ var s = document.createElement("div"); s.className = "seq-slot"; s.innerHTML = smallVisual(item, c.theme) + '<span class="wd">' + esc(item.word) + '</span>'; strip.appendChild(s); });
+        var ask = document.createElement("div"); ask.className = "seq-slot ask"; ask.textContent = "?"; strip.appendChild(ask);
+        var opts = $("seq-opts"); opts.innerHTML = "";
+        p.options.forEach(function(item){
+          var b = document.createElement("button"); b.className = "seq-opt";
+          b.innerHTML = smallVisual(item, c.theme) + '<span class="wd">' + esc(item.word) + '</span>';
+          b.addEventListener("click", function(){
+            if (item.id === p.answer.id) {
+              b.classList.add("right"); ask.classList.add("filled"); ask.innerHTML = smallVisual(item, c.theme) + '<span class="wd">' + esc(item.word) + '</span>';
+              stars++; speak("Isso mesmo! " + item.word.toLowerCase() + "!");
+              Array.prototype.forEach.call(opts.children, function(o){ o.disabled = true; });
+              setTimeout(function(){ round++; if (round >= totalRounds) { $("seq-win").innerHTML = '<div class="win-banner">Você completou as sequências!<small>' + stars + ' de ' + totalRounds + ' estrelas.</small></div>'; speak("Parabéns!"); } else drawRound(); }, 1000);
+            } else { b.classList.add("wrong"); b.disabled = true; speak("Tente outra vez!"); }
+          });
+          opts.appendChild(b);
+        });
+      }
+      drawRound();
+    }
+
+    function cutCard(item, c) { return '<div class="cut">' + smallVisual(item, c.theme) + '<div class="wd">' + esc(item.word) + '</div>' + (showFono(c) ? '<div class="syl">' + esc(item.syllables) + '</div>' : '') + '</div>'; }
+    function sheetHead(c, how) { return '<h2>Educa<span class="fono">Fono</span> — ' + esc(typeLabel(c.type)) + '</h2><p>' + esc(themeById(c.theme).label + " · " + ageLabel(c.age) + " · " + areaLabel(c.area)) + '</p><p>' + esc(how) + '</p>'; }
+
+    function openPrint(c) {
+      current = Object.assign({}, c); saveResource(c);
+      $("print-sub").textContent = summaryText(c);
+      var items = resourceItems(c), html = "";
+      if (c.type === "cartoes") {
+        html = sheetHead(c, "Recorte os cartões nas linhas tracejadas.") + '<div class="cut-grid" style="grid-template-columns:repeat(2,1fr)">' + items.map(function(i){ return cutCard(i, c); }).join("") + "</div>";
+      } else if (c.type === "memoria") {
+        var deck = shuffled(items.concat(items), c.seed + 3);
+        html = sheetHead(c, "Recorte todas as cartas e ache os pares.") + '<div class="cut-grid" style="grid-template-columns:repeat(4,1fr)">' + deck.map(function(i){ return cutCard(i, c); }).join("") + "</div>";
+      } else if (c.type === "bingo") {
+        var size = bingoSize(c.age);
+        html = sheetHead(c, "Marque as figuras sorteadas na cartela.");
+        [7, 21].forEach(function(off, n){
+          var board = shuffled(items, c.seed + off).slice(0, size * size);
+          html += "<h3>Cartela " + (n + 1) + '</h3><div class="bingo-print" style="grid-template-columns:repeat(' + size + ',1fr)">' + board.map(function(i){ return '<div class="cell">' + smallVisual(i, c.theme) + '<div class="wd">' + esc(showFono(c) ? i.syllables : i.word) + "</div></div>"; }).join("") + "</div>";
+        });
+        html += '<h3>Fichas de sorteio</h3><div class="cut-grid" style="grid-template-columns:repeat(4,1fr)">' + items.map(function(i){ return cutCard(i, c); }).join("") + "</div>";
+      } else if (c.type === "pareamento") {
+        var words = shuffled(items, c.seed + 5);
+        html = sheetHead(c, "Ligue cada figura à sua palavra.") + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px"><div><h3>Figuras</h3>' + items.map(function(i){ return '<div class="cut">' + smallVisual(i, c.theme) + "</div>"; }).join("") + "</div><div><h3>Palavras</h3>" + words.map(function(i){ return '<div class="cut"><div class="wd">' + esc(i.word) + '</div>' + (showFono(c) ? '<div class="syl">' + esc(i.syllables) + '</div>' : '') + "</div>"; }).join("") + "</div></div>";
+      } else {
+        html = sheetHead(c, "Descubra qual figura completa cada sequência.");
+        for (var r = 0; r < 4; r++) {
+          var it3 = shuffled(items, c.seed + 31 * r + 17), A = it3[0], B = it3[1], C = it3[2];
+          var seq = c.age === "2-3" ? (r % 2 === 0 ? [A,B,A,B,A] : [A,A,B,A,A]) : c.age === "4-5" ? [[A,B,A,B,A],[A,A,B,B,A],[A,B,C,A,B],[A,B,A,B,A]][r] : [[A,B,C,A,B],[A,B,B,A,B],[A,A,B,C,A],[A,B,C,A,B]][r];
+          html += '<div class="seq-print">' + seq.map(function(i){ return '<div class="cut">' + smallVisual(i, c.theme) + '<div class="wd">' + esc(i.word) + '</div></div>'; }).join("") + '<div class="cut empty"><div class="wd" style="font-size:34px;color:#e8940f">?</div></div></div>';
+        }
+      }
+      html += '<p class="sheet-foot">EducaFono — pedagogia e fonoaudiologia para crianças de 2 a 7 anos</p>';
+      $("print-sheet").innerHTML = html;
+      show("view-print");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(){}); });
+    }
+    renderWizard(); renderIdeas(); renderSaved();
+  </script>
+</body>
+</html>
