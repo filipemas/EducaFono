@@ -455,6 +455,10 @@
 
     function speak(text) {
       try {
+        if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+          window.AppInventor.setWebViewString(JSON.stringify({ event: "speak", text: text }));
+          return;
+        }
         if (!("speechSynthesis" in window)) return;
         window.speechSynthesis.cancel();
         var u = new SpeechSynthesisUtterance(text);
